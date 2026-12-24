@@ -30,6 +30,8 @@ jobs:
       - name: Build frontend
         env:
           VITE_STATIC_DEMO: true
+          # The custom domain serves the site from the root path.
+          VITE_BASE_PATH: /
         run: npm run build:web
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
