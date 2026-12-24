@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <script>
+      // GitHub Pages has no server-side SPA fallback. Preserve the requested
+      // path in the query string and let index.html restore it with history API.
+      (function (location) {
+        var segments = location.pathname.split('/').filter(Boolean);
+        var repository = segments.length ? '/' + segments[0] : '';
+        var path = '/' + segments.slice(1).join('/');
+        if (path === '/') path = '';
+        var query = location.search || '';
+        var hash = location.hash || '';
+        var target = repository + '/?/' + path.replace(/^\//, '') + query + hash;
+        location.replace(location.origin + target);
+      })(window.location);
+    </script>
+  </head>
+  <body></body>
+</html>

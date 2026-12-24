@@ -1,0 +1,58 @@
+.legacy-flow-page {
+  --font-sans: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-mono: "SFMono-Regular", "Cascadia Code", "JetBrains Mono", Consolas, "Liberation Mono", monospace;
+
+  --paper: #f4f6f1;
+  --paper-deep: #edf1ea;
+  --surface: #ffffff;
+  --surface-soft: #f8faf6;
+  --surface-tint: #f1f6f1;
+
+  --ink: #1b3026;
+  --ink-2: #30483b;
+  --muted: #6c7f74;
+  --faint: #93a29a;
+  --line: #dde5dd;
+  --line-strong: #c8d7cb;
+
+  --brand: #176a4e;
+  --brand-deep: #0d3528;
+  --brand-deeper: #08271e;
+  --brand-soft: #e8f2ea;
+  --brand-mist: #f2f8f3;
+  --mint: #62e0bd;
+  --mint-soft: #d9f7ec;
+
+  --amber: #b57b37;
+  --amber-soft: #f7eee1;
+  --blue: #3c7c91;
+  --blue-soft: #e9f1f4;
+  --coral: #b95f51;
+
+  --stage: #061713;
+  --stage-soft: #0a211b;
+
+  --shadow-xs: 0 1px 2px rgba(17, 42, 30, 0.05);
+  --shadow-sm: 0 10px 28px rgba(17, 42, 30, 0.06);
+  --shadow-md: 0 26px 64px rgba(17, 42, 30, 0.12);
+  --shadow-lg: 0 34px 90px rgba(8, 27, 19, 0.18);
+
+  --radius: 2px;
+  --radius-lg: 4px;
+  --container: 1320px;
+  --gutter: 32px;
+  --header-h: 72px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  padding-top: var(--nav-h, 72px);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.legacy-flow-page .skip-link {
+  display: none;
+}
+
+.legacy-flow-page .flow-stage-section {
+  scroll-margin-top: var(--nav-h, 72px);
+}

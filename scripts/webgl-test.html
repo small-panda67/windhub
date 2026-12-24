@@ -1,0 +1,6 @@
+<!doctype html><html><body><pre id="out">pending</pre><script>
+const c = document.createElement('canvas');
+const gl2 = c.getContext('webgl2');
+const gl1 = c.getContext('webgl');
+document.getElementById('out').textContent = `webgl2=${!!gl2} webgl=${!!gl1}`;
+</script></body></html>

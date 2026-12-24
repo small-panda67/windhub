@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#050E11" />
+  <meta name="description" content="风枢 WindHub · 风力电场数字孪生与科普交互平台。用三维风场、机组解剖与仿真实验，看见每一阵风如何变成电。" />
+  <title>风枢 WindHub · 让每一阵风，被看见</title>
+  <script>
+    // Restore a deep link redirected by GitHub Pages' 404.html before Vue
+    // Router initializes, so browser history URLs keep working after refresh.
+    (function (location) {
+      if (location.search[1] === '/') {
+        var decoded = location.search.slice(1).split('&').map(function (s) {
+          return s.replace(/~and~/g, '&');
+        }).join('?');
+        window.history.replaceState(null, null,
+          location.pathname.slice(0, -1) + decoded + location.hash);
+      }
+    })(window.location);
+  </script>
+  <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
+</head>
+<body>
+  <div id="app"></div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

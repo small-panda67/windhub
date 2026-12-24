@@ -1,0 +1,531 @@
+{
+  "meta": {
+    "name": "风力发电全流程",
+    "subtitle": "FROM WIND TO GRID",
+    "description": "沿着风的路径，从叶轮、传动链、发电机一路走到箱式变压器、升压站与输电铁塔，拆开一台 5.0 MW 风电机组，看清清洁电力怎样进入电网。",
+    "ratedPower": 5,
+    "rotorDiameter": 120,
+    "hubHeight": 120,
+    "cutIn": 3,
+    "ratedWind": 12,
+    "cutOut": 25,
+    "gridVoltage": 220,
+    "gridFrequency": 50,
+    "airDensity": 1.225,
+    "powerCoefficient": 0.42,
+    "tipSpeedRatio": 7.5,
+    "generatorVoltage": 690,
+    "towerVoltage": 35
+  },
+  "stages": [
+    {
+      "key": "wind-capture",
+      "seq": 1,
+      "title": "风能捕获",
+      "subtitle": "WIND CAPTURE",
+      "summary": "风先被“看见”，再被接住。测风与偏航让叶轮始终正对来流。",
+      "detail": "风吹过叶轮平面时携带巨大动能。机舱顶部的风速仪与风向标持续采样，偏航系统驱动机舱缓慢回转，把叶轮对准风向。风速达到切入值后机组开始并网发电；超过切出风速则顺桨停机，避免结构过载。",
+      "metricLabel": "切入风速",
+      "metricValue": "3.0",
+      "metricUnit": "m/s",
+      "parts": ["met-mast", "anemometer", "blades", "tower", "foundation", "yaw-system"],
+      "accent": "#62e0bd"
+    },
+    {
+      "key": "rotor-pitch",
+      "seq": 2,
+      "title": "叶轮与变桨",
+      "subtitle": "ROTOR & PITCH",
+      "summary": "三支叶片把风的升力，汇成一根主轴的扭矩。",
+      "detail": "叶片截面是航空翼型。气流经过时上表面流速更快、压力更低，升力推动叶轮旋转。变桨轴承让每支叶片绕自身轴线转动：低风速下保持最佳攻角，高风速下顺桨减小迎风面积，让功率稳定在额定值附近。",
+      "metricLabel": "叶轮直径",
+      "metricValue": "120",
+      "metricUnit": "m",
+      "parts": ["blades", "hub", "pitch-system"],
+      "accent": "#5fd2e8"
+    },
+    {
+      "key": "drivetrain",
+      "seq": 3,
+      "title": "传动链",
+      "subtitle": "DRIVETRAIN",
+      "summary": "低速大扭矩，经齿轮箱变成高速小扭矩。",
+      "detail": "叶轮通常只有每分钟十余转。主轴把扭矩送进齿轮箱，经过行星级与平行轴级逐级增速，驱动发电机转子。主轴承承受叶轮传来的巨大载荷，制动器则在检修或紧急停机时锁住传动链。",
+      "metricLabel": "增速比",
+      "metricValue": "≈1:100",
+      "metricUnit": "",
+      "parts": ["nacelle", "main-shaft", "main-bearing", "gearbox", "brake", "bedplate"],
+      "accent": "#f0b45a"
+    },
+    {
+      "key": "generation",
+      "seq": 4,
+      "title": "发电",
+      "subtitle": "GENERATION",
+      "summary": "旋转的磁场，把机械能变成 690 V 交流电。",
+      "detail": "发电机转子在定子绕组形成的磁场中旋转，依据电磁感应产生交流电。定子与转子的冷却系统带走绕组热量；电压、电流与转速被持续监测，为变流与并网提供稳定的电能。",
+      "metricLabel": "额定功率",
+      "metricValue": "5.0",
+      "metricUnit": "MW",
+      "parts": ["generator", "bedplate"],
+      "accent": "#ffcf6a"
+    },
+    {
+      "key": "conversion",
+      "seq": 5,
+      "title": "变流与箱变",
+      "subtitle": "CONVERSION",
+      "summary": "先“整理”电流，再把电压升到 35 kV。",
+      "detail": "风速变化会让发电机输出波动。变流器把电能整流、逆变，调整为频率和电压可控的交流电；塔内动力电缆把它送到塔基。箱式变压器再将 690 V 升到 35 kV，降低集电线路的损耗。",
+      "metricLabel": "出口电压",
+      "metricValue": "35",
+      "metricUnit": "kV",
+      "parts": ["converter", "tower-cable", "box-transformer"],
+      "accent": "#ff9e66"
+    },
+    {
+      "key": "collection",
+      "seq": 6,
+      "title": "集电与升压",
+      "subtitle": "COLLECTION & STEP-UP",
+      "summary": "多台机组的电能，在升压站汇流。",
+      "detail": "风场内多台机组的 35 kV 电能经集电线路汇入升压站。主变压器把电压提升到 220 kV，断路器、隔离开关、母线与避雷器共同完成通断、保护、计量和检修隔离。中控楼负责全场监控与调度。",
+      "metricLabel": "升压等级",
+      "metricValue": "220",
+      "metricUnit": "kV",
+      "parts": ["collector", "main-transformer", "hv-switchgear", "gantry", "control-room"],
+      "accent": "#9fe870"
+    },
+    {
+      "key": "grid",
+      "seq": 7,
+      "title": "并网送电",
+      "subtitle": "GRID CONNECTION",
+      "summary": "跨过铁塔与导线，清洁电力进入电网。",
+      "detail": "高压电能经架空输电线路送往区域电网。调度系统结合风速预测、负荷和电网状态安排机组出力，让波动的风变成可观测、可调度、可追溯的电力。",
+      "metricLabel": "并网频率",
+      "metricValue": "50.00",
+      "metricUnit": "Hz",
+      "parts": ["transmission-line", "pylon", "grid", "gantry"],
+      "accent": "#8ef0c0"
+    }
+  ],
+  "parts": [
+    {
+      "key": "foundation",
+      "name": "基础与锚栓",
+      "enName": "Foundation",
+      "category": "结构",
+      "stageKey": "wind-capture",
+      "summary": "把整机载荷分散到地基，抵抗倾覆与滑移。",
+      "description": "扩展基础或桩基础把塔筒传来的竖向载荷、弯矩和剪力分散到地基。锚栓把塔筒与基础可靠连接，基础周围还布置接地网和电缆通道。",
+      "principle": "基础上表面与塔筒法兰通过预埋锚栓连接，载荷经混凝土扩散到持力层。设计时需核算抗倾覆、抗滑移、地基承载力和疲劳。",
+      "specs": [
+        { "label": "型式", "value": "扩展 / 桩基础" },
+        { "label": "混凝土", "value": "C40" },
+        { "label": "设计寿命", "value": "25 年" }
+      ],
+      "sortOrder": 1
+    },
+    {
+      "key": "tower",
+      "name": "塔筒",
+      "enName": "Tower",
+      "category": "结构",
+      "stageKey": "wind-capture",
+      "summary": "把叶轮举到更高、更稳定的风速处。",
+      "description": "锥形钢塔筒由多段筒节焊接或法兰连接而成，内部设有爬梯、平台和电缆。高度增加会让风速与发电量提升，但也会放大塔底弯矩，需要结构优化。",
+      "principle": "塔筒把叶轮和机舱的重力、风载与扭矩传到基础。锥形截面让底部更粗，兼顾刚度、屈曲稳定性和用钢量。",
+      "specs": [
+        { "label": "轮毂高度", "value": "120 m" },
+        { "label": "型式", "value": "锥形钢塔" },
+        { "label": "段数", "value": "3–4 段" }
+      ],
+      "sortOrder": 2
+    },
+    {
+      "key": "nacelle",
+      "name": "机舱罩",
+      "enName": "Nacelle",
+      "category": "结构",
+      "stageKey": "drivetrain",
+      "summary": "保护内部传动、发电与控制设备。",
+      "description": "轻质玻璃钢机舱罩包住传动链、发电机、变流柜和控制柜，顶部设置风速仪、冷却单元与航空灯。罩体需要抵抗紫外线、盐雾、温差和风载。",
+      "principle": "机舱罩本身不承受主要传动载荷，主机架才是受力核心。罩体采用分片结构，便于运输、吊装和机舱内检修。",
+      "specs": [
+        { "label": "材料", "value": "玻璃纤维复合" },
+        { "label": "防护", "value": "IP54" },
+        { "label": "顶部设备", "value": "风速仪 / 冷却器" }
+      ],
+      "sortOrder": 3
+    },
+    {
+      "key": "yaw-system",
+      "name": "偏航系统",
+      "enName": "Yaw System",
+      "category": "控制",
+      "stageKey": "wind-capture",
+      "summary": "驱动机舱绕塔筒回转，让叶轮始终迎风。",
+      "description": "偏航系统由偏航轴承、驱动电机、减速机与制动器组成。控制器根据风向偏差指令机舱回转，偏航制动器提供阻尼，避免机舱在阵风中频繁摆动。",
+      "principle": "风向标测得机舱与来流的夹角，控制器计算最短回转方向，多台偏航电机同步驱动小齿轮沿塔顶齿圈转动。",
+      "specs": [
+        { "label": "驱动", "value": "4× 电机" },
+        { "label": "控制输入", "value": "风向偏差" },
+        { "label": "制动", "value": "液压阻尼" }
+      ],
+      "sortOrder": 4
+    },
+    {
+      "key": "anemometer",
+      "name": "风速风向仪",
+      "enName": "Anemometer",
+      "category": "测风",
+      "stageKey": "wind-capture",
+      "summary": "测量来流风速与风向，是机组的“眼睛”。",
+      "description": "机舱顶部的超声波或杯式风速仪、风向标持续采样。控制器据此判断切入、额定与切出状态，并给偏航、变桨和功率控制提供输入。",
+      "principle": "超声波风速仪测量声波在正交路径上的传播时间差；杯式风速仪则利用风杯转速与风速的关系。多路数据经滤波后参与控制。",
+      "specs": [
+        { "label": "精度", "value": "±0.2 m/s" },
+        { "label": "采样", "value": "1 Hz" },
+        { "label": "类型", "value": "超声波 / 杯式" }
+      ],
+      "sortOrder": 5
+    },
+    {
+      "key": "met-mast",
+      "name": "测风塔",
+      "enName": "Met Mast",
+      "category": "测风",
+      "stageKey": "wind-capture",
+      "summary": "在机位附近长期测风，为选址和功率预测提供依据。",
+      "description": "测风塔在不同高度布置风速仪、风向标和温度传感器，积累一年以上的风资源数据。数据用于估算发电量、评估湍流和确定机组选型。",
+      "principle": "风切变使高处风速更大。多层测风数据可以拟合风速随高度的变化，再结合轮毂高度推算机组实际来流。",
+      "specs": [
+        { "label": "高度", "value": "80 m" },
+        { "label": "测量层", "value": "3–5 层" },
+        { "label": "用途", "value": "资源评估" }
+      ],
+      "sortOrder": 6
+    },
+    {
+      "key": "blades",
+      "name": "叶片",
+      "enName": "Blades",
+      "category": "捕获",
+      "stageKey": "rotor-pitch",
+      "summary": "翼型截面产生升力，把风能转化为叶轮扭矩。",
+      "description": "叶片由玻璃纤维与碳纤维铺层制成，根部通过螺栓连接到变桨轴承。翼型、弦长和扭角沿展向变化，在保证结构强度的同时提高风能捕获效率。",
+      "principle": "气流流过翼型时上下表面产生压力差，合力在旋转方向上的分量形成驱动扭矩。叶尖速比、桨距角和来流攻角共同决定捕获效率。",
+      "specs": [
+        { "label": "长度", "value": "59 m" },
+        { "label": "材料", "value": "玻纤 / 碳纤" },
+        { "label": "叶轮直径", "value": "120 m" }
+      ],
+      "sortOrder": 7
+    },
+    {
+      "key": "hub",
+      "name": "轮毂",
+      "enName": "Hub",
+      "category": "捕获",
+      "stageKey": "rotor-pitch",
+      "summary": "连接三支叶片与主轴，汇集叶轮载荷。",
+      "description": "轮毂是铸造或焊接结构，三个变桨轴承接口按 120° 布置。它把叶片的升力与离心力汇集成扭矩和弯矩，传递给主轴，同时容纳变桨驱动与滑环。",
+      "principle": "轮毂承受叶片交变载荷和离心力，是叶轮与传动链之间的关键连接件。刚度、疲劳强度和螺栓预紧力都需要严格设计。",
+      "specs": [
+        { "label": "材质", "value": "球墨铸铁" },
+        { "label": "接口", "value": "3× 变桨轴承" },
+        { "label": "型式", "value": "刚性轮毂" }
+      ],
+      "sortOrder": 8
+    },
+    {
+      "key": "pitch-system",
+      "name": "变桨系统",
+      "enName": "Pitch System",
+      "category": "控制",
+      "stageKey": "rotor-pitch",
+      "summary": "独立调节每支叶片的桨距角。",
+      "description": "变桨系统由变桨轴承、电机或液压执行机构、编码器和备用电源组成。正常运行时优化攻角，高风速时顺桨限功率，紧急情况下依靠备用电源完成顺桨。",
+      "principle": "叶片绕自身轴线转动会改变来流攻角，从而改变升力与阻力。三支叶片独立变桨还能平衡载荷，降低塔筒和主轴的疲劳。",
+      "specs": [
+        { "label": "角度范围", "value": "0–90°" },
+        { "label": "驱动", "value": "电动 / 液压" },
+        { "label": "安全", "value": "备用电源" }
+      ],
+      "sortOrder": 9
+    },
+    {
+      "key": "main-shaft",
+      "name": "主轴",
+      "enName": "Main Shaft",
+      "category": "传动",
+      "stageKey": "drivetrain",
+      "summary": "把叶轮的低速大扭矩传给齿轮箱。",
+      "description": "主轴一端连接轮毂，另一端连接齿轮箱行星架，承受扭矩、弯矩和轴向载荷。大直径锻件经过热处理和探伤，保证在交变载荷下的疲劳寿命。",
+      "principle": "主轴转速低、扭矩大，采用高强度合金钢锻造。法兰或收缩盘连接需要控制预紧力，避免微动磨损和螺栓松动。",
+      "specs": [
+        { "label": "材料", "value": "42CrMo4" },
+        { "label": "转速", "value": "≈10 r/min" },
+        { "label": "连接", "value": "法兰 / 收缩盘" }
+      ],
+      "sortOrder": 10
+    },
+    {
+      "key": "main-bearing",
+      "name": "主轴承",
+      "enName": "Main Bearing",
+      "category": "传动",
+      "stageKey": "drivetrain",
+      "summary": "承受叶轮传来的径向与轴向载荷。",
+      "description": "主轴承通常采用双列调心滚子轴承，位于主轴与主机架之间。集中润滑系统定期注入润滑脂，温度与振动传感器监测运行状态。",
+      "principle": "调心滚子轴承能同时承受较大的径向和轴向载荷，并允许一定的主轴挠曲。润滑与密封决定轴承的实际寿命。",
+      "specs": [
+        { "label": "型式", "value": "双列调心滚子" },
+        { "label": "润滑", "value": "集中润滑" },
+        { "label": "监测", "value": "温度 / 振动" }
+      ],
+      "sortOrder": 11
+    },
+    {
+      "key": "gearbox",
+      "name": "齿轮箱",
+      "enName": "Gearbox",
+      "category": "传动",
+      "stageKey": "drivetrain",
+      "summary": "多级齿轮把转速提升到发电机工作范围。",
+      "description": "齿轮箱通常采用一级行星加两级平行轴结构，增速比约 1:100。强制油润滑与冷却系统带走啮合热量，润滑状态和轴承温度由传感器监控。",
+      "principle": "行星级承担大扭矩并实现第一级增速，平行轴级继续提高转速。齿轮材料、热处理和齿面修形决定承载能力与噪声。",
+      "specs": [
+        { "label": "增速比", "value": "≈1:100" },
+        { "label": "结构", "value": "行星 + 平行轴" },
+        { "label": "润滑", "value": "强制油冷" }
+      ],
+      "sortOrder": 12
+    },
+    {
+      "key": "brake",
+      "name": "机械制动器",
+      "enName": "Brake",
+      "category": "安全",
+      "stageKey": "drivetrain",
+      "summary": "在停机与检修时锁住传动链。",
+      "description": "机械制动器通常安装在齿轮箱高速轴端，采用液压盘式结构。正常停机先由变桨顺桨减速，制动器再锁止；紧急情况下两者配合完成安全停机。",
+      "principle": "制动器通过液压夹紧制动盘产生摩擦力矩。它不承担正常调速，主要用于维持停机和提供检修安全，避免制动盘过热。",
+      "specs": [
+        { "label": "型式", "value": "液压盘式" },
+        { "label": "位置", "value": "高速轴" },
+        { "label": "作用", "value": "停机 / 检修" }
+      ],
+      "sortOrder": 13
+    },
+    {
+      "key": "bedplate",
+      "name": "主机架",
+      "enName": "Bedplate",
+      "category": "结构",
+      "stageKey": "drivetrain",
+      "summary": "承载传动链与发电机，把载荷传至塔筒。",
+      "description": "主机架是铸件或焊接结构，通过偏航轴承坐在塔筒顶部。它为齿轮箱、发电机和控制系统提供安装基准，并把重力、扭矩和风载传到塔筒。",
+      "principle": "主机架需要足够的刚度来保持传动链对中，同时通过拓扑优化减轻重量。偏航轴承把机舱载荷传入塔顶。",
+      "specs": [
+        { "label": "材质", "value": "铸件 / 焊接" },
+        { "label": "安装", "value": "偏航轴承" },
+        { "label": "功能", "value": "承载 / 对中" }
+      ],
+      "sortOrder": 14
+    },
+    {
+      "key": "generator",
+      "name": "发电机",
+      "enName": "Generator",
+      "category": "电气",
+      "stageKey": "generation",
+      "summary": "把机械能转换为电能。",
+      "description": "发电机转子由传动链驱动，在定子磁场中旋转产生交流电。双馈异步与永磁同步是常见方案；冷却系统、轴承润滑和绝缘监测保证长期稳定运行。",
+      "principle": "转子磁场与定子绕组相对运动，磁通变化在定子中感应出电动势。频率与转速、极对数相关，电压与励磁和转速相关。",
+      "specs": [
+        { "label": "型式", "value": "双馈 / 永磁" },
+        { "label": "额定功率", "value": "5.0 MW" },
+        { "label": "出口电压", "value": "690 V" }
+      ],
+      "sortOrder": 15
+    },
+    {
+      "key": "converter",
+      "name": "变流器",
+      "enName": "Converter",
+      "category": "电气",
+      "stageKey": "conversion",
+      "summary": "整流、逆变与励磁控制，让电能满足并网要求。",
+      "description": "变流器把发电机输出的变频变压电能整流为直流，再逆变为频率、电压可控的交流电。它同时参与无功调节、低电压穿越和故障保护，是风电机组与电网之间的“适配器”。",
+      "principle": "功率器件按脉宽调制方式高速开关，控制电流的幅值和相位。闭环控制让输出跟随电网频率与电压，并在故障时提供支撑。",
+      "specs": [
+        { "label": "拓扑", "value": "全功率 / 双馈" },
+        { "label": "效率", "value": ">98%" },
+        { "label": "功能", "value": "并网 / 保护" }
+      ],
+      "sortOrder": 16
+    },
+    {
+      "key": "tower-cable",
+      "name": "塔内动力电缆",
+      "enName": "Tower Cable",
+      "category": "电气",
+      "stageKey": "conversion",
+      "summary": "把电能从机舱送到塔基电气设备。",
+      "description": "塔内动力电缆沿塔筒敷设，连接发电机、变流器和箱式变压器。电缆需要承受扭转、振动和温差，采用阻燃、耐候护套，并设置可靠的接地与固定。",
+      "principle": "电缆截面按载流量、温升和短路热稳定选择。扭缆保护会在机舱过度偏航时限制继续回转，避免电缆扭断。",
+      "specs": [
+        { "label": "电压", "value": "690 V" },
+        { "label": "敷设", "value": "塔内 / 桥架" },
+        { "label": "防护", "value": "阻燃耐候" }
+      ],
+      "sortOrder": 17
+    },
+    {
+      "key": "box-transformer",
+      "name": "箱式变压器",
+      "enName": "Box Transformer",
+      "category": "电气",
+      "stageKey": "conversion",
+      "summary": "把机组出口电压升到 35 kV。",
+      "description": "箱式变压器把 690 V 升到 35 kV，缩小电流、降低集电线路损耗。箱体内集成变压器、高压开关、保护和计量单元，具备防尘、防潮和通风散热能力。",
+      "principle": "变压器通过原副边绕组匝数比改变电压。升高电压后，在相同功率下电流减小，线路损耗按电流平方下降。",
+      "specs": [
+        { "label": "容量", "value": "5.5 MVA" },
+        { "label": "变比", "value": "0.69 / 35 kV" },
+        { "label": "型式", "value": "箱式" }
+      ],
+      "sortOrder": 18
+    },
+    {
+      "key": "collector",
+      "name": "集电线路",
+      "enName": "Collector Line",
+      "category": "电气",
+      "stageKey": "collection",
+      "summary": "把多台机组的电能汇集到升压站。",
+      "description": "集电线路可采用埋地电缆或架空线路，把各机位箱变输出的 35 kV 电能汇集到升压站母线。线路路径需要避让道路、管线和生态敏感区。",
+      "principle": "多回集电线路在升压站母线汇合，再统一升压送出。电缆截面、并联回数和无功补偿影响线损与电压水平。",
+      "specs": [
+        { "label": "电压", "value": "35 kV" },
+        { "label": "型式", "value": "埋地 / 架空" },
+        { "label": "汇集", "value": "多机位" }
+      ],
+      "sortOrder": 19
+    },
+    {
+      "key": "main-transformer",
+      "name": "主变压器",
+      "enName": "Main Transformer",
+      "category": "电气",
+      "stageKey": "collection",
+      "summary": "把 35 kV 集电电压升至 220 kV 送出。",
+      "description": "主变压器是升压站的核心设备，采用油浸式或干式结构。分接头、冷却器和保护装置保证电压稳定；瓦斯、差动和温度保护在故障时快速切除设备。",
+      "principle": "主变通过电磁感应升高电压、降低电流，减少远距离输电损耗。油循环和散热器把绕组与铁芯的热量带走。",
+      "specs": [
+        { "label": "容量", "value": "150 MVA" },
+        { "label": "变比", "value": "35 / 220 kV" },
+        { "label": "冷却", "value": "油浸风冷" }
+      ],
+      "sortOrder": 20
+    },
+    {
+      "key": "hv-switchgear",
+      "name": "高压开关设备",
+      "enName": "HV Switchgear",
+      "category": "电气",
+      "stageKey": "collection",
+      "summary": "断路器、隔离开关与互感器负责通断和保护。",
+      "description": "高压开关设备在正常运行时接通或切断电路，在故障时由保护装置触发断路器跳闸。隔离开关提供可见断开点，电流/电压互感器为计量和保护提供信号。",
+      "principle": "断路器能在故障电流下熄弧开断，隔离开关不具备灭弧能力，只能在无电流时操作。保护装置按整定值判断故障并发出跳闸命令。",
+      "specs": [
+        { "label": "电压", "value": "220 kV" },
+        { "label": "开断电流", "value": "40 kA" },
+        { "label": "保护", "value": "差动 / 距离" }
+      ],
+      "sortOrder": 21
+    },
+    {
+      "key": "gantry",
+      "name": "出线构架",
+      "enName": "Outgoing Gantry",
+      "category": "结构",
+      "stageKey": "collection",
+      "summary": "支撑母线、绝缘子与出线，把电能引向线路。",
+      "description": "出线构架采用格构式钢结构，承受导线张力、风载和短路电动力。绝缘子串隔离高压导体与接地构架，并保持足够的安全距离。",
+      "principle": "构架把导线载荷传到基础，绝缘子串同时承受机械拉力和系统电压。构架高度与相间距离决定绝缘配合和检修空间。",
+      "specs": [
+        { "label": "型式", "value": "格构式" },
+        { "label": "高度", "value": "18 m" },
+        { "label": "回路", "value": "多回出线" }
+      ],
+      "sortOrder": 22
+    },
+    {
+      "key": "control-room",
+      "name": "中控楼",
+      "enName": "Control Building",
+      "category": "土建",
+      "stageKey": "collection",
+      "summary": "全场监控、继电保护与运行值班的中心。",
+      "description": "中控楼布置监控系统、保护屏、通信设备和备品备件。值班人员在这里查看机组状态、功率曲线和告警信息，并与电网调度保持通信。",
+      "principle": "SCADA 系统采集机组与升压站数据，保护装置独立判断故障。通信通道和 UPS 保证监控在异常时仍然可用。",
+      "specs": [
+        { "label": "功能", "value": "监控 / 保护" },
+        { "label": "通信", "value": "光纤 / 专线" },
+        { "label": "环境", "value": "恒温 / 防尘" }
+      ],
+      "sortOrder": 23
+    },
+    {
+      "key": "transmission-line",
+      "name": "输电线路",
+      "enName": "Transmission Line",
+      "category": "电气",
+      "stageKey": "grid",
+      "summary": "架空导线把电能从升压站送往电网。",
+      "description": "高压架空线路由导线、地线、绝缘子和金具组成。导线截面与分裂数影响输送容量和电晕损耗，弧垂与档距需要满足安全距离和机械强度要求。",
+      "principle": "三相交流电通过导线输送，电压越高、电流越小，线路损耗越低。地线把雷电流引入大地，绝缘子串承受电压并支撑导线。",
+      "specs": [
+        { "label": "电压", "value": "220 kV" },
+        { "label": "导线", "value": "钢芯铝绞线" },
+        { "label": "地线", "value": "双地线" }
+      ],
+      "sortOrder": 24
+    },
+    {
+      "key": "pylon",
+      "name": "输电铁塔",
+      "enName": "Transmission Tower",
+      "category": "结构",
+      "stageKey": "grid",
+      "summary": "用格构式塔身与横担支撑高压导线。",
+      "description": "输电铁塔把导线举到安全高度，承受导线自重、风载和断线冲击。塔身、横担、绝缘子串和基础共同工作，塔顶地线为线路提供雷击保护。",
+      "principle": "格构式塔身用三角形桁架把荷载传到四个塔脚，横担把导线布置在安全距离之外。基础抗拔与抗倾覆是设计关键。",
+      "specs": [
+        { "label": "高度", "value": "45 m" },
+        { "label": "型式", "value": "格构式" },
+        { "label": "回路", "value": "双回" }
+      ],
+      "sortOrder": 25
+    },
+    {
+      "key": "grid",
+      "name": "电网接入点",
+      "enName": "Grid Connection",
+      "category": "系统",
+      "stageKey": "grid",
+      "summary": "电能进入区域电网，由调度统一平衡。",
+      "description": "风电场通过并网点与区域电网相连。电网调度根据负荷、备用和风电功率预测安排出力，储能、火电与需求响应共同平抑波动，维持 50 Hz 频率和电压稳定。",
+      "principle": "并网点需要满足电压、频率、谐波和故障穿越要求。风功率预测、自动发电控制和储能协同，让波动性电源更好地融入电网。",
+      "specs": [
+        { "label": "频率", "value": "50 Hz" },
+        { "label": "电压", "value": "220 kV" },
+        { "label": "并网点", "value": "区域变电站" }
+      ],
+      "sortOrder": 26
+    }
+  ]
+}

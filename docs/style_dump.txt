@@ -1,0 +1,6 @@
+a	Normal	PARAGRAPH (1)
+a0	Default Paragraph Font	CHARACTER (2)
+a1	Normal Table	TABLE (3)
+a2	No List	LIST (4)
+a3	Balloon Text	PARAGRAPH (1)
+a4	批注框文本 字符	CHARACTER (2)
