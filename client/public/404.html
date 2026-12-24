@@ -7,8 +7,10 @@
       // path in the query string and let index.html restore it with history API.
       (function (location) {
         var segments = location.pathname.split('/').filter(Boolean);
-        var repository = segments.length ? '/' + segments[0] : '';
-        var path = '/' + segments.slice(1).join('/');
+        var isRepositorySite = location.hostname.toLowerCase() === 'small-panda67.github.io';
+        var repository = isRepositorySite && segments[0] === 'windhub' ? '/windhub' : '';
+        var routeSegments = repository ? segments.slice(1) : segments;
+        var path = '/' + routeSegments.join('/');
         if (path === '/') path = '';
         var query = location.search || '';
         var hash = location.hash || '';
