@@ -29,7 +29,10 @@ jobs:
         run: npm ci
       - name: Build frontend
         env:
-          VITE_STATIC_DEMO: true
+          # Set these repository variables after deploying the Express API.
+          # Until then the Pages site remains a safe static demonstration.
+          VITE_STATIC_DEMO: ${{ vars.VITE_STATIC_DEMO || 'true' }}
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
           # The custom domain serves the site from the root path.
           VITE_BASE_PATH: /
         run: npm run build:web

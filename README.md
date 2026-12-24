@@ -320,6 +320,19 @@ ONLY=scene,anatomy node scripts/cdp-check.mjs
 
 GitHub Pages 构建启用了静态演示数据，因此首页、展览馆、知识库、三维风场、机组解剖和仿真实验可以直接浏览。Express、MySQL、登录、后台管理和数据写入接口需要按第 4 节在本地或服务器运行，GitHub Pages 本身不执行后端程序。
 
+### 13.1 将 GitHub Pages 连接到线上数据库 API
+
+GitHub Pages 不能运行 Node.js 或直接连接 MySQL。需要把项目根目录中的 Express 服务部署到一台支持 Node.js 的服务器或云平台，并把 MySQL 配置为该服务的环境变量。部署服务时至少设置 `PORT`、`MYSQL_HOST`、`MYSQL_PORT`、`MYSQL_USER`、`MYSQL_PASSWORD`、`MYSQL_DATABASE`、`JWT_SECRET` 和 `CORS_ORIGIN=https://windhub.bond`，启动命令使用 `npm start`。仓库提供的 `Dockerfile` 可直接用于容器部署。
+
+后端上线并确认 `https://你的后端域名/api/health` 返回 `ok: true` 后，在 GitHub 仓库的 **Settings → Secrets and variables → Actions → Variables** 中添加：
+
+```text
+VITE_STATIC_DEMO=false
+VITE_API_BASE_URL=https://你的后端域名
+```
+
+之后重新运行 Pages 工作流，登录、发送验证码、注册、后台管理以及数据库内容才会从线上 API 读取。不要把 MySQL 密码或 JWT 密钥写进前端代码、GitHub Pages 文件或 `VITE_*` 变量。
+
 ---
 
 © 2027 届本科毕业设计 · 风枢 WindHub。代码仅用于教学与答辩演示。

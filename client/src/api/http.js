@@ -3,6 +3,12 @@ const ADMIN_USER_KEY = 'windhub_admin_user';
 const USER_TOKEN_KEY = 'windhub_user_token';
 const USER_USER_KEY = 'windhub_user';
 
+// GitHub Pages hosts only the Vue application. Set VITE_API_BASE_URL to the
+// public URL of the separately deployed Express service when database-backed
+// features are enabled. Local development keeps using the same origin so the
+// Vite /api proxy continues to work.
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || window.location.origin).replace(/\/+$/, '');
+
 export class ApiError extends Error {
   constructor(message, code = 'REQUEST_FAILED', status = 0, details) {
     super(message);
@@ -53,7 +59,7 @@ function resolveScope(path, auth) {
  */
 export async function request(path, { method = 'GET', body, query, timeout = 20000, auth = 'auto' } = {}) {
   const apiPath = path.startsWith('/api/') ? path : `/api${path}`;
-  const url = new URL(apiPath, window.location.origin);
+  const url = new URL(apiPath, API_BASE_URL);
   if (query) {
     for (const [key, value] of Object.entries(query)) {
       if (value !== undefined && value !== null && value !== '') url.searchParams.set(key, value);

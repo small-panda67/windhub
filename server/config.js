@@ -13,7 +13,7 @@ const num = (value, fallback) => {
 };
 
 export const config = {
-  env: process.env.NODE_ENV || 'development',
+  nodeEnv: process.env.NODE_ENV || 'development',
   port: num(process.env.PORT, 3210),
   db: {
     host: process.env.MYSQL_HOST || '127.0.0.1',
