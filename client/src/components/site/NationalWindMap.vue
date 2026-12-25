@@ -4,11 +4,12 @@ import { computed, onMounted, ref } from 'vue';
 /**
  * 全国风电分布图
  *
- * The source file is a TopoJSON document.  Keeping the small decoder here
- * avoids shipping another mapping dependency for this first version and also
- * makes the data source explicit for the thesis demonstration.
+ * The map is kept as a local static asset so the distribution page does not
+ * depend on the availability of an external map service.  The small decoders
+ * below support both the supplied GeoJSON file and the former TopoJSON source
+ * format, which keeps the component easy to reuse with another map export.
  */
-const MAP_URL = 'https://geojson.cn/api/china/1.6.3/china.topo.json';
+const MAP_URL = `${import.meta.env.BASE_URL}data/china.geojson`;
 
 const mapData = ref([]);
 const loading = ref(true);
@@ -76,13 +77,37 @@ function decodeTopology(topology) {
     .filter((item) => item.polygons.length);
 }
 
+function decodeGeoJSON(collection) {
+  const sourceFeatures = collection?.type === 'FeatureCollection'
+    ? collection.features
+    : [];
+  const geometryToPolygons = (geometry) => {
+    if (!geometry) return [];
+    if (geometry.type === 'Polygon') return [geometry.coordinates];
+    if (geometry.type === 'MultiPolygon') return geometry.coordinates;
+    return [];
+  };
+
+  return sourceFeatures
+    .map((feature) => ({
+      properties: feature.properties || {},
+      polygons: geometryToPolygons(feature.geometry),
+    }))
+    // Ignore records without a province name.  They cannot be linked to the
+    // capacity data or selected in the detail panel.
+    .filter((feature) => feature.properties.name && feature.polygons.length);
+}
+
 function getBounds(features) {
   const all = features.flatMap((feature) => feature.polygons.flatMap((polygon) => polygon.flat()));
   const lng = all.map((point) => point[0]);
   const lat = all.map((point) => point[1]);
   return {
     minLng: Math.min(...lng), maxLng: Math.max(...lng),
-    minLat: Math.min(...lat), maxLat: Math.max(...lat),
+    // The source includes small South China Sea islands down to about 3°N.
+    // Keep the mainland at a readable scale and let the SVG viewport clip
+    // those supplementary polygons below the 18°N display bound.
+    minLat: Math.max(18, Math.min(...lat)), maxLat: Math.max(...lat),
   };
 }
 
@@ -104,7 +129,14 @@ function pathForFeature(feature) {
 }
 
 function featureName(feature) {
-  return feature.properties?.name || feature.properties?.fullname || '';
+  const sourceName = feature.properties?.name || feature.properties?.fullname || '';
+  return sourceName
+    .replace(/特别行政区$/, '')
+    .replace(/维吾尔自治区$/, '')
+    .replace(/壮族自治区$/, '')
+    .replace(/回族自治区$/, '')
+    .replace(/自治区$/, '')
+    .replace(/[省市]$/, '');
 }
 
 const features = computed(() => mapData.value.map((feature) => ({
@@ -138,15 +170,17 @@ async function loadMap() {
   try {
     const response = await fetch(MAP_URL);
     if (!response.ok) throw new Error(`map request failed: ${response.status}`);
-    const topology = await response.json();
-    const decoded = decodeTopology(topology);
+    const mapDocument = await response.json();
+    const decoded = mapDocument.type === 'Topology'
+      ? decodeTopology(mapDocument)
+      : decodeGeoJSON(mapDocument);
     if (!decoded.length) throw new Error('map has no province geometry');
     bounds.value = getBounds(decoded);
     mapData.value = decoded;
     selected.value = '内蒙古';
   } catch (reason) {
     console.error('[windhub] national map load failed', reason);
-    error.value = '地图数据暂时无法加载，请检查网络连接。';
+    error.value = '地图数据暂时无法加载，请确认本地 GeoJSON 文件存在。';
   } finally {
     loading.value = false;
   }
@@ -200,7 +234,7 @@ onMounted(loadMap);
             <text x="8" y="13">{{ hoveredFeature.name }}</text>
             <text x="8" y="25">{{ hoveredFeature.info.capacity.toFixed(2) }} GW 装机</text>
           </g>
-          <text x="28" y="499" class="national-map-source">SOURCE · geojson.cn / china.topo.json</text>
+          <text x="28" y="499" class="national-map-source">SOURCE · local / data / china.geojson</text>
         </svg>
       </div>
 

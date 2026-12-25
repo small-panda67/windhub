@@ -200,7 +200,7 @@ onMounted(loadHomeData);
       <div class="container">
         <NationalWindMap />
         <div class="national-map-more">
-          <span>省级装机规模为教学演示数据，地图边界来自 geojson.cn。</span>
+          <span>省级装机规模为教学演示数据，地图边界使用项目内置 GeoJSON 文件。</span>
           <router-link to="/distribution" class="text-link">打开完整分布页 <ArrowUpRight :size="14" /></router-link>
         </div>
       </div>

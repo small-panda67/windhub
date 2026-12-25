@@ -192,6 +192,13 @@ def ensure_heading_style(doc, name, level):
         return style
 
 
+def ensure_paragraph_style(doc, name):
+    try:
+        return doc.styles[name]
+    except KeyError:
+        return doc.styles.add_style(name, WD_STYLE_TYPE.PARAGRAPH)
+
+
 def add_table(doc, key):
     spec = TABLES[key]
     cap = doc.add_paragraph(style="表题")
@@ -243,8 +250,24 @@ def main():
         for _ol in _p._p.xpath("./w:pPr/w:outlineLvl"):
             _ol.getparent().remove(_ol)
 
-    # 新建正文节，首页节保持原样，不添加页眉页脚。
-    section = doc.add_section(WD_SECTION.NEW_PAGE)
+    # 原稿已经把封面和正文放在两个节中。保留封面节，清除第二节中旧的正文、表格和旧目录，
+    # 然后在现有第二节写入修订内容，避免追加生成导致正文重复。
+    body_el = doc._element.body
+    children = list(body_el)
+    cover_break_index = None
+    for idx, child in enumerate(children):
+        if child.tag == qn("w:p"):
+            ppr = child.find(qn("w:pPr"))
+            if ppr is not None and ppr.find(qn("w:sectPr")) is not None:
+                cover_break_index = idx
+                break
+    if cover_break_index is None:
+        raise RuntimeError("无法定位封面节与正文节的分节符")
+    # 保留封面分节符及文档末尾的第二节属性，删除其间全部旧正文节点。
+    for child in list(body_el)[cover_break_index + 1:]:
+        if child.tag != qn("w:sectPr"):
+            body_el.remove(child)
+    section = doc.sections[-1]
     section.header.is_linked_to_previous = False
     section.footer.is_linked_to_previous = False
 
@@ -307,7 +330,7 @@ def main():
     doc.styles["Heading 3"].paragraph_format.keep_with_next = True
     doc.styles["Heading 3"].paragraph_format.line_spacing = 1.25
 
-    body = doc.styles.add_style("论文正文", WD_STYLE_TYPE.PARAGRAPH)
+    body = ensure_paragraph_style(doc, "论文正文")
     body.base_style = doc.styles["Normal"]
     set_style_font(body, east=SONG, latin=LATIN, size=12, bold=False, color=RGBColor(0, 0, 0))
     body.paragraph_format.first_line_indent = Pt(24)
@@ -316,7 +339,7 @@ def main():
     body.paragraph_format.space_after = Pt(0)
     body.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
 
-    en_body = doc.styles.add_style("英文正文", WD_STYLE_TYPE.PARAGRAPH)
+    en_body = ensure_paragraph_style(doc, "英文正文")
     en_body.base_style = doc.styles["Normal"]
     set_style_font(en_body, east=SONG, latin=LATIN, size=12, bold=False, color=RGBColor(0, 0, 0))
     en_body.paragraph_format.first_line_indent = Pt(24)
@@ -325,7 +348,7 @@ def main():
     en_body.paragraph_format.space_after = Pt(0)
     en_body.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
 
-    fig_style = doc.styles.add_style("图片", WD_STYLE_TYPE.PARAGRAPH)
+    fig_style = ensure_paragraph_style(doc, "图片")
     fig_style.base_style = doc.styles["Normal"]
     fig_style.paragraph_format.first_line_indent = Pt(0)
     fig_style.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -333,7 +356,7 @@ def main():
     fig_style.paragraph_format.space_after = Pt(2)
     fig_style.paragraph_format.keep_with_next = True
 
-    cap_style = doc.styles.add_style("图题", WD_STYLE_TYPE.PARAGRAPH)
+    cap_style = ensure_paragraph_style(doc, "图题")
     cap_style.base_style = doc.styles["Normal"]
     set_style_font(cap_style, east=SONG, latin=LATIN, size=10.5, bold=False,
                    color=RGBColor(0, 0, 0))
@@ -343,7 +366,7 @@ def main():
     cap_style.paragraph_format.space_after = Pt(8)
     cap_style.paragraph_format.keep_with_next = False
 
-    tbl_cap_style = doc.styles.add_style("表题", WD_STYLE_TYPE.PARAGRAPH)
+    tbl_cap_style = ensure_paragraph_style(doc, "表题")
     tbl_cap_style.base_style = doc.styles["Normal"]
     set_style_font(tbl_cap_style, east=SONG, latin=LATIN, size=10.5, bold=False,
                    color=RGBColor(0, 0, 0))
@@ -353,7 +376,7 @@ def main():
     tbl_cap_style.paragraph_format.space_after = Pt(4)
     tbl_cap_style.paragraph_format.keep_with_next = True
 
-    formula_style = doc.styles.add_style("公式", WD_STYLE_TYPE.PARAGRAPH)
+    formula_style = ensure_paragraph_style(doc, "公式")
     formula_style.base_style = doc.styles["Normal"]
     formula_style.paragraph_format.first_line_indent = Pt(0)
     formula_style.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.LEFT
@@ -361,7 +384,7 @@ def main():
     formula_style.paragraph_format.space_after = Pt(3)
     formula_style.paragraph_format.line_spacing = 1.15
 
-    ref_style = doc.styles.add_style("参考文献条目", WD_STYLE_TYPE.PARAGRAPH)
+    ref_style = ensure_paragraph_style(doc, "参考文献条目")
     ref_style.base_style = doc.styles["Normal"]
     set_style_font(ref_style, east=SONG, latin=LATIN, size=10.5, bold=False,
                    color=RGBColor(0, 0, 0))
@@ -372,11 +395,11 @@ def main():
     ref_style.paragraph_format.space_after = Pt(2)
     ref_style.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
 
-    abstract_style = doc.styles.add_style("摘要正文", WD_STYLE_TYPE.PARAGRAPH)
+    abstract_style = ensure_paragraph_style(doc, "摘要正文")
     abstract_style.base_style = body
     abstract_style.paragraph_format.first_line_indent = Pt(24)
 
-    keyword_style = doc.styles.add_style("关键词", WD_STYLE_TYPE.PARAGRAPH)
+    keyword_style = ensure_paragraph_style(doc, "关键词")
     keyword_style.base_style = doc.styles["Normal"]
     keyword_style.paragraph_format.first_line_indent = Pt(0)
     keyword_style.paragraph_format.line_spacing = 1.5

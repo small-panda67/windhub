@@ -3,6 +3,7 @@ import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+import { createFarmTurbineInstance, createFarmTurbinePrototype } from '@/three/legacyWindFlow/farmTurbine.js';
 
 const props = defineProps({
   sites: { type: Array, default: () => [] },
@@ -31,6 +32,7 @@ let ready = false;
 const clock = new THREE.Clock();
 const turbineMap = new Map();
 const rotors = [];
+let turbinePrototype = null;
 let particles = null;
 let flow = new THREE.Vector3(1, 0, 0);
 let wakeGroup = null;
@@ -73,100 +75,28 @@ function buildTerrain() {
   scene.add(grid);
 }
 
-function bladeGeometry(length = 58) {
-  const rings = 8;
-  const segments = 10;
-  const positions = [];
-  const indices = [];
-  for (let i = 0; i < rings; i += 1) {
-    const t = i / (rings - 1);
-    const r = 4 + t * length;
-    const chord = 6.2 * (1 - 0.68 * t) + 0.4;
-    const thickness = chord * 0.13;
-    const twist = (1 - t) * 0.58;
-    for (let j = 0; j < segments; j += 1) {
-      const a = (j / segments) * Math.PI * 2;
-      const x0 = Math.cos(a) * chord * 0.5;
-      const z0 = Math.sin(a) * thickness * 0.5;
-      const x = x0 * Math.cos(twist) - z0 * Math.sin(twist) + chord * 0.18;
-      const z = x0 * Math.sin(twist) + z0 * Math.cos(twist);
-      positions.push(x, r, z);
-    }
-  }
-  for (let i = 0; i < rings - 1; i += 1) {
-    for (let j = 0; j < segments; j += 1) {
-      const a = i * segments + j;
-      const b = i * segments + ((j + 1) % segments);
-      const c = (i + 1) * segments + j;
-      const d = (i + 1) * segments + ((j + 1) % segments);
-      indices.push(a, b, c, b, d, c);
-    }
-  }
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  geometry.setIndex(indices);
-  geometry.computeVertexNormals();
-  return geometry;
-}
-
-const bladeShared = bladeGeometry(58);
-
 function buildTurbine(site) {
   const model = props.models.find((m) => m.id === site.modelId) || props.models[0] || {};
-  const hubHeight = (model.hubHeight || 115) * 0.86;
-  const rotorD = model.rotorDiameter || 155;
-  const scale = rotorD / 155;
-  const group = new THREE.Group();
-  group.position.set(site.x, terrainHeight(site.x, site.z), site.z);
-  group.userData = { code: site.code, site };
-
-  const shell = new THREE.MeshStandardMaterial({ color: 0xe7f0ec, roughness: 0.48, metalness: 0.22 });
-  const dark = new THREE.MeshStandardMaterial({ color: 0x1a3438, roughness: 0.7 });
+  const { root: group, rotor, scale, hubHeight } = createFarmTurbineInstance(
+    turbinePrototype,
+    site,
+    model,
+    terrainHeight(Number(site.x) || 0, Number(site.z) || 0),
+  );
   const accentColor = { A: 0xf2a63c, B: 0x5aa9ff, C: 0x9d8cff }[site.lineId] || 0x2fd3b4;
-  const accent = new THREE.MeshStandardMaterial({ color: accentColor, roughness: 0.35, metalness: 0.3, emissive: accentColor, emissiveIntensity: 0.12 });
-
-  const tower = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 2.6, hubHeight - 6, 12), shell);
-  tower.position.y = (hubHeight - 6) / 2;
-  group.add(tower);
-
-  const foundation = new THREE.Mesh(new THREE.CylinderGeometry(6, 7, 2.4, 16), dark);
-  foundation.position.y = 1.2;
-  group.add(foundation);
-
-  const ring = new THREE.Mesh(new THREE.RingGeometry(8, 9.2, 40), new THREE.MeshBasicMaterial({
+  const ring = new THREE.Mesh(new THREE.RingGeometry(2.65, 2.85, 40), new THREE.MeshBasicMaterial({
     color: accentColor, transparent: true, opacity: 0.55, side: THREE.DoubleSide,
   }));
   ring.rotation.x = -Math.PI / 2;
-  ring.position.y = 2.6;
+  ring.scale.setScalar(scale);
+  ring.position.y = 0.48 * scale;
   group.add(ring);
-
-  const nacelle = new THREE.Mesh(new THREE.CapsuleGeometry(3.2, 10, 6, 12), shell);
-  nacelle.rotation.x = Math.PI / 2;
-  nacelle.position.set(0, hubHeight, -2);
-  group.add(nacelle);
-
-  const hub = new THREE.Mesh(new THREE.SphereGeometry(2.7, 16, 12), accent);
-  hub.position.set(0, hubHeight, 5.2);
-  group.add(hub);
-
-  const rotor = new THREE.Group();
-  rotor.position.copy(hub.position);
-  for (let i = 0; i < 3; i += 1) {
-    const mesh = new THREE.Mesh(bladeShared, shell);
-    mesh.rotation.z = (i / 3) * Math.PI * 2;
-    rotor.add(mesh);
-  }
-  const spinner = new THREE.Mesh(new THREE.ConeGeometry(2.7, 4, 16), accent);
-  spinner.rotation.x = Math.PI / 2;
-  spinner.position.z = 1.8;
-  rotor.add(spinner);
-  group.add(rotor);
 
   const label = document.createElement('div');
   label.className = 'turbine-label';
   label.innerHTML = `<strong>${site.code}</strong><span>${site.name || ''}</span>`;
   const labelObject = new CSS2DObject(label);
-  labelObject.position.set(0, hubHeight + 22, 0);
+  labelObject.position.set(0, 14.8 * scale, 0);
   labelObject.center.set(0.5, 1);
   group.add(labelObject);
 
@@ -174,7 +104,7 @@ function buildTurbine(site) {
     object.userData.rootCode = site.code;
   });
   scene.add(group);
-  turbineMap.set(site.code, { group, rotor, label, ring, accent, hubHeight });
+  turbineMap.set(site.code, { group, rotor, label, labelObject, ring, scale, hubHeight });
   rotors.push({ rotor, speed: 0.55 + Math.random() * 0.3, offset: Math.random() * 10 });
   return group;
 }
@@ -183,9 +113,12 @@ function rebuildTurbines() {
   turbineMap.forEach((item) => {
     scene.remove(item.group);
     item.label.remove();
+    item.ring.geometry.dispose();
+    item.ring.material.dispose();
   });
   turbineMap.clear();
   rotors.length = 0;
+  if (!turbinePrototype) turbinePrototype = createFarmTurbinePrototype();
   props.sites.filter((s) => s.enabled !== false).forEach(buildTurbine);
   applySelection(props.selectedCode);
 }
@@ -241,7 +174,10 @@ function updateWind() {
   flow = flowVector(props.windDir);
   if (arrow) {
     scene.remove(arrow);
-    arrow.dispose?.();
+    arrow.line.geometry.dispose();
+    arrow.line.material.dispose();
+    arrow.cone.geometry.dispose();
+    arrow.cone.material.dispose();
   }
   arrow = new THREE.ArrowHelper(flow, new THREE.Vector3(0, 210, 0), 220, 0x2fd3b4, 26, 12);
   arrow.line.material.transparent = true;
@@ -254,8 +190,8 @@ function updateWind() {
 function applySelection(code) {
   turbineMap.forEach((item, key) => {
     const active = key === code;
-    item.accent.emissiveIntensity = active ? 0.9 : 0.12;
     item.ring.material.opacity = active ? 1 : 0.55;
+    item.ring.scale.setScalar(item.scale * (active ? 1.28 : 1));
     item.label.classList.toggle('is-active', active);
   });
 }
@@ -395,7 +331,7 @@ watch(() => props.sites, () => {
 watch(() => props.selectedCode, (code) => applySelection(code));
 watch(() => props.showWake, rebuildWake);
 watch(() => props.showLabels, (show) => {
-  turbineMap.forEach((item) => { item.label.visible = show; });
+  turbineMap.forEach((item) => { item.labelObject.visible = show; });
 });
 watch(() => props.night, (night) => {
   scene.fog.color.set(night ? 0x03090c : 0x07161a);
@@ -421,15 +357,31 @@ onBeforeUnmount(() => {
     renderer.domElement.removeEventListener('pointerup', onPointerUp);
     renderer.domElement.removeEventListener('pointermove', onPointerMove);
   }
-  scene?.traverse((object) => {
-    object.geometry?.dispose?.();
-    if (Array.isArray(object.material)) object.material.forEach((m) => m.dispose());
-    else object.material?.dispose?.();
+  // Clones share every source geometry and material. Dispose each GPU resource
+  // once across the live scene and the detached prototype.
+  const geometries = new Set();
+  const materials = new Set();
+  const textures = new Set();
+  const collect = (root) => root?.traverse((object) => {
+    if (object.geometry) geometries.add(object.geometry);
+    for (const material of (Array.isArray(object.material) ? object.material : [object.material])) {
+      if (!material) continue;
+      materials.add(material);
+      for (const value of Object.values(material)) {
+        if (value?.isTexture) textures.add(value);
+      }
+    }
   });
+  collect(scene);
+  collect(turbinePrototype);
+  geometries.forEach((geometry) => geometry.dispose());
+  materials.forEach((material) => material.dispose());
+  textures.forEach((texture) => texture.dispose());
+  turbinePrototype = null;
   controls?.dispose();
   renderer?.dispose();
   labelRenderer?.domElement?.remove();
-  turbineMap.forEach((item) => item.label.element.remove());
+  turbineMap.forEach((item) => item.label.remove());
 });
 </script>
 

@@ -14,8 +14,14 @@ const routes = [
   {
     path: '/scene',
     name: 'scene',
-    component: () => import('@/views/site/LegacyScenePage.vue'),
+    component: () => import('@/views/site/ScenePage.vue'),
     meta: { title: '三维风场' },
+  },
+  {
+    path: '/scene/detail',
+    name: 'scene-detail',
+    component: () => import('@/views/site/LegacyScenePage.vue'),
+    meta: { title: '风机三维演示' },
   },
   {
     path: '/distribution',

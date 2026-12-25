@@ -1,6 +1,7 @@
 <script setup>
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import * as THREE from 'three';
+import { createFarmTurbineInstance, createFarmTurbinePrototype } from '@/three/legacyWindFlow/farmTurbine.js';
 
 const host = ref(null);
 const failed = ref(false);
@@ -11,89 +12,21 @@ let frame = 0;
 let raf = 0;
 let running = true;
 let observer;
-const clocks = [];
 const turbines = [];
+let turbinePrototype = null;
 const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
 const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ?? false;
 
-function bladeGeometry(length = 8.6) {
-  const rings = 9;
-  const segments = 12;
-  const positions = [];
-  const indices = [];
-  for (let i = 0; i < rings; i += 1) {
-    const t = i / (rings - 1);
-    const r = t * length;
-    const chord = 1.45 * (1 - 0.62 * t) + 0.05;
-    const thickness = chord * 0.14;
-    const twist = (1 - t) * 0.62;
-    for (let j = 0; j < segments; j += 1) {
-      const a = (j / segments) * Math.PI * 2;
-      const x0 = Math.cos(a) * chord * 0.5;
-      const z0 = Math.sin(a) * thickness * 0.5;
-      const x = x0 * Math.cos(twist) - z0 * Math.sin(twist) + chord * 0.2;
-      const z = x0 * Math.sin(twist) + z0 * Math.cos(twist);
-      positions.push(x, r, z);
-    }
-  }
-  for (let i = 0; i < rings - 1; i += 1) {
-    for (let j = 0; j < segments; j += 1) {
-      const a = i * segments + j;
-      const b = i * segments + ((j + 1) % segments);
-      const c = (i + 1) * segments + j;
-      const d = (i + 1) * segments + ((j + 1) % segments);
-      indices.push(a, b, c, b, d, c);
-    }
-  }
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  geometry.setIndex(indices);
-  geometry.computeVertexNormals();
-  return geometry;
-}
-
 function makeTurbine(x, z, scale, speed) {
-  const group = new THREE.Group();
-  group.position.set(x, 0, z);
-  group.scale.setScalar(scale);
-  const shell = new THREE.MeshStandardMaterial({ color: 0xdce8e3, roughness: 0.55, metalness: 0.15 });
-  const accent = new THREE.MeshStandardMaterial({ color: 0x2fd3b4, roughness: 0.35, metalness: 0.2 });
-  const dark = new THREE.MeshStandardMaterial({ color: 0x16343a, roughness: 0.7 });
-
-  const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.2, 7.1, 20), shell);
-  tower.position.y = 3.55;
-  group.add(tower);
-
-  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.6, 0.24, 20), dark);
-  base.position.y = 0.12;
-  group.add(base);
-
-  const nacelle = new THREE.Mesh(new THREE.CapsuleGeometry(0.3, 0.95, 6, 12), shell);
-  nacelle.rotation.x = Math.PI / 2;
-  nacelle.position.set(0, 7.18, -0.12);
-  group.add(nacelle);
-
-  const hub = new THREE.Mesh(new THREE.SphereGeometry(0.26, 20, 16), accent);
-  hub.position.set(0, 7.18, 0.48);
-  group.add(hub);
-
-  const rotor = new THREE.Group();
-  rotor.position.copy(hub.position);
-  const blade = bladeGeometry(8.4);
-  for (let i = 0; i < 3; i += 1) {
-    const mesh = new THREE.Mesh(blade, shell);
-    mesh.rotation.z = (i / 3) * Math.PI * 2;
-    mesh.castShadow = true;
-    rotor.add(mesh);
-  }
-  const spinner = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.42, 16), accent);
-  spinner.rotation.x = Math.PI / 2;
-  spinner.position.z = 0.06;
-  rotor.add(spinner);
-  group.add(rotor);
+  if (!turbinePrototype) turbinePrototype = createFarmTurbinePrototype();
+  const { root: group, rotor } = createFarmTurbineInstance(
+    turbinePrototype,
+    { code: `HERO-${turbines.length + 1}`, x, z },
+    { rotorDiameter: 10.28 * scale },
+    0,
+  );
   scene.add(group);
   turbines.push({ group, rotor, speed });
-  clocks.push(Math.random() * 2);
 }
 
 function makeParticles() {
@@ -119,7 +52,6 @@ function init() {
   // The hero can be mounted repeatedly during route transitions. Clear the
   // module-level registries so a remount never keeps updating stale objects.
   turbines.length = 0;
-  clocks.length = 0;
   scene = new THREE.Scene();
   scene.fog = new THREE.FogExp2(0x050e11, 0.022);
   camera = new THREE.PerspectiveCamera(42, host.value.clientWidth / host.value.clientHeight, 0.1, 120);
@@ -250,14 +182,30 @@ onBeforeUnmount(() => {
   observer?.disconnect();
   host.value?.removeEventListener('pointermove', onPointerMove);
   window.removeEventListener('resize', resize);
-  renderer?.dispose();
-  scene?.traverse((object) => {
-    object.geometry?.dispose?.();
-    if (Array.isArray(object.material)) object.material.forEach((m) => m.dispose());
-    else object.material?.dispose?.();
+  // The hero clones share geometry, material, and texture resources with the
+  // hidden prototype. Dispose every GPU resource once across both roots.
+  const geometries = new Set();
+  const materials = new Set();
+  const textures = new Set();
+  const collect = (root) => root?.traverse((object) => {
+    if (object.geometry) geometries.add(object.geometry);
+    const objectMaterials = Array.isArray(object.material) ? object.material : [object.material];
+    for (const material of objectMaterials) {
+      if (!material) continue;
+      materials.add(material);
+      for (const value of Object.values(material)) {
+        if (value?.isTexture) textures.add(value);
+      }
+    }
   });
+  collect(scene);
+  collect(turbinePrototype);
+  geometries.forEach((geometry) => geometry.dispose());
+  materials.forEach((material) => material.dispose());
+  textures.forEach((texture) => texture.dispose());
+  renderer?.dispose();
   turbines.length = 0;
-  clocks.length = 0;
+  turbinePrototype = null;
 });
 </script>
 

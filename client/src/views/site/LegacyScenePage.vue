@@ -7,7 +7,7 @@
           <nav class="flow-breadcrumb" aria-label="面包屑">
             <router-link to="/">首页</router-link><ChevronRight :size="11" />
             <router-link to="/#exhibits">风电展项</router-link><ChevronRight :size="11" />
-            <span>三维风场</span>
+            <span>单机三维演示{{ selectedTurbineCode ? ` · ${selectedTurbineCode}` : '' }}</span>
           </nav>
 
           <div class="flow-intro-grid">
@@ -17,7 +17,7 @@
               <p>沿着一度电的来路，拆开一台 5.0 MW 风电机组。七个环节、二十六个部件，从风的捕获到并网送电，看见能量如何被转换、汇集与输送。</p>
               <div class="flow-intro-actions">
                 <a class="btn btn-primary" href="#flow-stage" @click.prevent="scrollToStage">进入三维舞台 <ArrowDown :size="15" /></a>
-                <router-link class="btn btn-outline" to="/#exhibits">返回风电展项</router-link>
+                <router-link class="btn btn-outline" :to="{ path: '/scene', query: selectedTurbineCode ? { turbine: selectedTurbineCode } : {} }">返回风场总览</router-link>
               </div>
             </div>
 
@@ -46,7 +46,7 @@
           </div>
 
           <div class="flow-intro-note">
-            <span>示例机组参数：5.0 MW · 叶轮 120 m · 轮毂 120 m · 切入 3 / 额定 12 / 切出 25 m/s</span>
+            <span>{{ selectedTurbineCode ? `当前风场机位：${selectedTurbineCode} · ` : '' }}示例机组参数：5.0 MW · 叶轮 120 m · 轮毂 120 m · 切入 3 / 额定 12 / 切出 25 m/s</span>
             <span>参数用于科普演示</span>
           </div>
         </div>
@@ -545,6 +545,7 @@
 
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, shallowRef, watch } from "vue";
+import { useRoute } from "vue-router";
 import {
   ArrowDown,
   ArrowUp,
@@ -592,6 +593,11 @@ const CHART_PAD_X = 7;
 const CHART_PAD_Y = 8;
 
 const flow = shallowRef(LOCAL_FLOW);
+const route = useRoute();
+const selectedTurbineCode = computed(() => {
+  const code = String(route.query.turbine || "").trim();
+  return /^T\d{2}$/i.test(code) ? code.toUpperCase() : "";
+});
 const viewerRef = ref(null);
 const stagePanel = ref(null);
 const stageFrame = ref(null);

@@ -1,5 +1,6 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import {
   AlertTriangle, Boxes, Compass, Eye, Gauge, Layers, Maximize2, RotateCcw, Wind, X, Zap,
 } from 'lucide-vue-next';
@@ -12,6 +13,8 @@ import {
 } from '@/utils/visual.js';
 
 const farm = ref(null);
+const route = useRoute();
+const router = useRouter();
 const loading = ref(true);
 const error = ref('');
 const speed = ref(9);
@@ -50,6 +53,8 @@ async function load() {
   try {
     const res = await publicApi.sites();
     farm.value = res.data;
+    const requestedCode = String(route.query.turbine || '').trim().toUpperCase();
+    selectedCode.value = farm.value.sites.some((site) => site.code === requestedCode) ? requestedCode : '';
     if (farm.value?.defaultWindSpeed) speed.value = farm.value.defaultWindSpeed;
   } catch (err) {
     error.value = err.message;
@@ -60,7 +65,7 @@ async function load() {
 
 function selectTurbine(code) {
   selectedCode.value = code;
-  panelOpen.value = true;
+  router.push({ name: 'scene-detail', query: { turbine: code } });
 }
 
 function reset() {
@@ -70,6 +75,12 @@ function reset() {
   showWake.value = true;
   showLabels.value = true;
   selectedCode.value = '';
+  if (route.query.turbine) router.replace({ name: 'scene' });
+}
+
+function clearSelection() {
+  selectedCode.value = '';
+  if (route.query.turbine) router.replace({ name: 'scene' });
 }
 
 async function toggleFullscreen() {
@@ -80,6 +91,13 @@ async function toggleFullscreen() {
 }
 
 onMounted(load);
+watch([() => route.query.turbine, () => farm.value?.sites], ([code]) => {
+  const requestedCode = typeof code === 'string' ? code.trim().toUpperCase() : '';
+  selectedCode.value = requestedCode && farm.value?.sites.some((site) => site.code === requestedCode)
+    ? requestedCode
+    : '';
+  if (selectedCode.value) panelOpen.value = true;
+}, { immediate: true });
 </script>
 
 <template>
@@ -154,7 +172,7 @@ onMounted(load);
         </div>
 
         <div v-if="selected" class="sp-body">
-          <button type="button" class="sp-back" @click="selectedCode = ''">← 返回总览</button>
+          <button type="button" class="sp-back" @click="clearSelection">← 返回总览</button>
           <div class="selected-head">
             <span class="selected-code">{{ selected.siteId }}</span>
             <span class="state-pill" :class="`state-${selected.state}`">{{ STATE_LABELS[selected.state] }}</span>
@@ -263,7 +281,7 @@ onMounted(load);
       </div>
 
       <div class="scene-hint mono">
-        <span>拖拽旋转 · 滚轮缩放 · 点击机组查看</span>
+        <span>拖拽旋转 · 滚轮缩放 · 点击机组进入单机演示</span>
         <span><Gauge :size="12" />稳态模型 · 非实时 SCADA</span>
       </div>
     </div>
